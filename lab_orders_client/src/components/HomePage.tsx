@@ -1,4 +1,4 @@
-import homeImage from '../assets/home-lab.png';
+import homeImage from '../assets/home-lab.jpg';
 import './HomePage.css';
 
 export default function HomePage() {
