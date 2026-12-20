@@ -2,13 +2,36 @@ import {deleteProduct, getProducts, updateProduct} from "../services/productServ
 import { useEffect, useState } from "react";
 import type { Product } from "../types/Product";
 import { PRODUCT_CATEGORIES } from "../types/Product";
-import { ArrowLeft, Boxes, FileSpreadsheet, X } from 'lucide-react';
+import {
+    ArrowLeft,
+    Boxes,
+    Dna,
+    FileSpreadsheet,
+    FlaskConical,
+    Headset,
+    Microscope,
+    Monitor,
+    Package,
+    PencilRuler,
+    type LucideIcon,
+    X,
+} from 'lucide-react';
 import * as XLSX from 'xlsx';
 import OverflowTooltip from './OverflowTooltip';
 import './Products.css';
 
 type SortKey = keyof Product | null;
 type SortDirection = 'ascending' | 'descending' | null;
+
+const categoryIcons: Record<string, LucideIcon> = {
+    Consumables: Package,
+    Chemicals: FlaskConical,
+    Services: Headset,
+    Enzymes: Dna,
+    'Office Supplies': PencilRuler,
+    'Lab equipment': Microscope,
+    Computing: Monitor,
+};
 
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -228,20 +251,23 @@ export default function Products() {
                     <p>No categories match your search.</p>
                 ) : (
                     <div className="product-category-grid">
-                        {visibleCategories.map(([category, categoryProducts], index) => (
-                            <button
-                                type="button"
-                                className="product-category-card"
-                                key={category}
-                                onClick={() => { setSelectedCategory(category); setSearchTerm(''); }}
-                            >
-                                <Boxes className="product-category-icon" size={38} strokeWidth={1.8} aria-hidden="true" />
-                                <span className="product-category-name">{category}</span>
-                                <span className={`product-category-count product-category-count-${index % 4}`}>
-                                    {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'}
-                                </span>
-                            </button>
-                        ))}
+                        {visibleCategories.map(([category, categoryProducts], index) => {
+                            const CategoryIcon = categoryIcons[category] ?? Boxes;
+                            return (
+                                <button
+                                    type="button"
+                                    className="product-category-card"
+                                    key={category}
+                                    onClick={() => { setSelectedCategory(category); setSearchTerm(''); }}
+                                >
+                                    <CategoryIcon className="product-category-icon" size={38} strokeWidth={1.8} aria-hidden="true" />
+                                    <span className="product-category-name">{category}</span>
+                                    <span className={`product-category-count product-category-count-${index % 4}`}>
+                                        {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'}
+                                    </span>
+                                </button>
+                            );
+                        })}
                     </div>
                 )
             ) : filteredProducts.length === 0 ? (
