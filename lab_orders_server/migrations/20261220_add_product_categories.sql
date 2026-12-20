@@ -1,0 +1,5 @@
+ALTER TABLE orders
+ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'Uncategorized';
+
+ALTER TABLE products
+ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'Uncategorized';

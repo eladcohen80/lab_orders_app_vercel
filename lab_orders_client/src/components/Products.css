@@ -25,6 +25,102 @@
   margin: 0;
 }
 
+.products-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.products-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-h);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.products-back-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.product-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.product-category-card {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(168, 170, 136, 0.45);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--component-shadow);
+  color: var(--text-h);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.product-category-card:hover,
+.product-category-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.product-category-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.product-category-icon {
+  color: var(--accent);
+}
+
+.product-category-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.product-category-count {
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.product-category-count-0 {
+  background: #829b81;
+}
+
+.product-category-count-1 {
+  background: #3484e6;
+}
+
+.product-category-count-2 {
+  background: #009688;
+}
+
+.product-category-count-3 {
+  background: #e5a900;
+}
+
 .list-search {
   display: grid;
   flex: 0 0 auto;
@@ -291,6 +387,25 @@
   .list-title-row h2 {
     font-size: 1.2rem;
     margin: 0 0 0.25rem 0;
+  }
+
+  .products-heading {
+    justify-content: space-between;
+  }
+
+  .product-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .product-category-card {
+    min-height: 145px;
+    gap: 0.5rem;
+    padding: 0.8rem 0.5rem;
+  }
+
+  .product-category-name {
+    font-size: 0.9rem;
   }
 
     .list-search {

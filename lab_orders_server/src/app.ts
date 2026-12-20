@@ -55,14 +55,12 @@ app.get('/debug', (_req, res) => {
   });
 });
 
-// Run DB migration safely
-try {
-  sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending'`.catch(
-    (error: unknown) => console.error('DB migration warning:', error)
-  );
-} catch (error) {
-  console.error('DB migration skipped:', error);
-}
+// Run DB migrations safely
+Promise.all([
+  sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending'`,
+  sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'Uncategorized'`,
+  sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'Uncategorized'`,
+]).catch((error: unknown) => console.error('DB migration warning:', error));
 
 // Local development server
 if (process.env.NODE_ENV !== 'production') {

@@ -7,6 +7,7 @@ import { getSuppliers } from "../services/supplierService";
 import type { Budget } from "../types/Budget";
 import type { Order } from "../types/Order";
 import type { Product } from "../types/Product";
+import { PRODUCT_CATEGORIES } from "../types/Product";
 import type { Supplier } from "../types/Supplier";
 import './OrderForm.css';
 
@@ -24,6 +25,7 @@ export default function OrderForm() {
         order_date: new Date().toISOString().split('T')[0],
         description: '',
         cat_number: '',
+        category: '',
         quote_number: '',
         po_number: '',
         supplier: '',
@@ -118,7 +120,7 @@ export default function OrderForm() {
         }
         setOrder({
             ...order,
-            ...(name === 'supplier' ? { description: '', cat_number: '' } : {}),
+            ...(name === 'supplier' ? { description: '', cat_number: '', category: '' } : {}),
             [name]: type === 'number' ? (value === '' ? 0 : Number(value)) : value,
         });
     }
@@ -130,6 +132,7 @@ export default function OrderForm() {
             ...order,
             description: product.product_name,
             cat_number: product.cat_number,
+            category: PRODUCT_CATEGORIES.find((category) => category === product.category) ?? '',
         });
     }
 
@@ -185,7 +188,7 @@ export default function OrderForm() {
                                         {matchingProducts.map((product) => (
                                             <button type="button" key={product.product_id} className="combobox-option" onMouseDown={(e) => e.preventDefault()} onClick={() => selectProduct(product)}>
                                                 <span>{product.product_name}</span>
-                                                <small>{product.cat_number}</small>
+                                                <small>{product.cat_number} · {product.category || 'Uncategorized'}</small>
                                             </button>
                                         ))}
                                         {order.description.trim() && !products.some((product) => product.product_name.toLowerCase() === order.description.trim().toLowerCase()) && (
@@ -197,6 +200,13 @@ export default function OrderForm() {
                                     </div>
                                 )}
                             </div>
+                        </div>
+                        <div className="form-group">
+                            <label>Product Category</label>
+                            <select name="category" value={order.category} onChange={handleChange} required>
+                                <option value="">Select category</option>
+                                {PRODUCT_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                            </select>
                         </div>
                         <div className="form-group">
                             <label>Supplier</label>

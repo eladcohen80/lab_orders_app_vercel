@@ -1,7 +1,8 @@
 import {deleteProduct, getProducts, updateProduct} from "../services/productService";
 import { useEffect, useState } from "react";
 import type { Product } from "../types/Product";
-import { FileSpreadsheet, X } from 'lucide-react';
+import { PRODUCT_CATEGORIES } from "../types/Product";
+import { ArrowLeft, Boxes, FileSpreadsheet, X } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import OverflowTooltip from './OverflowTooltip';
 import './Products.css';
@@ -17,6 +18,7 @@ export default function Products() {
   const [message, setMessage] = useState('');
         const [isLoading, setIsLoading] = useState(true);
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+        const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
     function getErrorMessage(error: any): string {
     if (error.response && error.response.data && error.response.data.message) {
@@ -41,32 +43,61 @@ export default function Products() {
     }
 
     function handleExport() {
-        if (sortedProducts.length === 0) {
+        const productsToExport = selectedCategory
+            ? sortedProducts
+            : products.filter((product) => normalizedSearchTerm
+                ? product.category?.toLowerCase().includes(normalizedSearchTerm)
+                    || [product.product_name, product.cat_number, product.supplier].some((value) => String(value ?? '').toLowerCase().includes(normalizedSearchTerm))
+                : true);
+        if (productsToExport.length === 0) {
             setMessage(normalizedSearchTerm ? 'No products match your search.' : 'No products found.');
             return;
         }
 
-        const worksheet = XLSX.utils.json_to_sheet(sortedProducts.map((product) => ({
+        const worksheet = XLSX.utils.json_to_sheet(productsToExport.map((product) => ({
             'Product ID': product.product_id ?? '',
             'Product Name': product.product_name,
             'Catalog Number': product.cat_number,
             Supplier: product.supplier,
+            Category: product.category || 'Uncategorized',
             'Last Price/Unit': product.price_in_last_order ?? '',
         })));
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Products');
-        XLSX.writeFile(workbook, normalizedSearchTerm ? 'matching-products.xlsx' : 'all-products.xlsx');
+        XLSX.writeFile(workbook, selectedCategory
+            ? `${selectedCategory.replace(/[^a-z0-9-_]+/gi, '-')}-products.xlsx`
+            : normalizedSearchTerm ? 'matching-products.xlsx' : 'all-products.xlsx');
         setMessage('');
     }
 
     const normalizedSearchTerm = searchTerm.trim().toLowerCase();
-    const filteredProducts = normalizedSearchTerm
-        ? products.filter((product) => [
+    const categoryGroups = PRODUCT_CATEGORIES.reduce<Record<string, Product[]>>((groups, category) => {
+        groups[category] = [];
+        return groups;
+    }, {});
+    for (const product of products) {
+        const category = product.category?.trim() || 'Uncategorized';
+        (categoryGroups[category] ??= []).push(product);
+    }
+    const categories = Object.entries(categoryGroups)
+        .sort(([firstCategory], [secondCategory]) => firstCategory.localeCompare(secondCategory));
+    const visibleCategories = normalizedSearchTerm
+        ? categories.filter(([category, categoryProducts]) => category.toLowerCase().includes(normalizedSearchTerm)
+            || categoryProducts.some((product) => [
+                product.product_name,
+                product.cat_number,
+                product.supplier,
+            ].some((value) => String(value ?? '').toLowerCase().includes(normalizedSearchTerm))))
+        : categories;
+    const productsInCategory = selectedCategory
+        ? categoryGroups[selectedCategory] ?? []
+        : [];
+    const filteredProducts = productsInCategory.filter((product) => !normalizedSearchTerm || [
             product.product_name,
             product.cat_number,
             product.supplier,
-        ].some((value) => String(value ?? '').toLowerCase().includes(normalizedSearchTerm)))
-        : products;
+            product.category,
+        ].some((value) => String(value ?? '').toLowerCase().includes(normalizedSearchTerm)));
 
     const sortedProducts = [...filteredProducts].sort((firstProduct, secondProduct) => {    
         if (sortKey === null || sortDirection === null) {
@@ -100,7 +131,7 @@ export default function Products() {
         fetchProducts();
     }, []);
 
-    function handleEditChange(event: React.ChangeEvent<HTMLInputElement>) {
+    function handleEditChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         if (!editingProduct) {
             return;
         }
@@ -144,13 +175,21 @@ export default function Products() {
     return (
         <div className="products-container">
             <div className="list-title-row">
-                <h2>Products</h2>
+                <div className="products-heading">
+                    {selectedCategory && (
+                        <button type="button" className="products-back-button" onClick={() => { setSelectedCategory(null); setSearchTerm(''); }}>
+                            <ArrowLeft size={18} aria-hidden="true" />
+                            Categories
+                        </button>
+                    )}
+                    <h2>{selectedCategory || 'Products'}</h2>
+                </div>
                 <label className="list-search" aria-label="Search products">
                     <input
                         type="search"
                         value={searchTerm}
                         onChange={(event) => setSearchTerm(event.target.value)}
-                        placeholder="Search by name, catalog or supplier"
+                        placeholder={selectedCategory ? 'Search products' : 'Search categories or products'}
                     />
                 </label>
                 <button
@@ -184,8 +223,29 @@ export default function Products() {
                 </p>
             ) : products.length === 0 && !message ? (
                 <p>No products found.</p>
+            ) : !selectedCategory ? (
+                visibleCategories.length === 0 ? (
+                    <p>No categories match your search.</p>
+                ) : (
+                    <div className="product-category-grid">
+                        {visibleCategories.map(([category, categoryProducts], index) => (
+                            <button
+                                type="button"
+                                className="product-category-card"
+                                key={category}
+                                onClick={() => { setSelectedCategory(category); setSearchTerm(''); }}
+                            >
+                                <Boxes className="product-category-icon" size={38} strokeWidth={1.8} aria-hidden="true" />
+                                <span className="product-category-name">{category}</span>
+                                <span className={`product-category-count product-category-count-${index % 4}`}>
+                                    {categoryProducts.length} {categoryProducts.length === 1 ? 'product' : 'products'}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                )
             ) : filteredProducts.length === 0 ? (
-                <p>No products match your search.</p>
+                <p>{normalizedSearchTerm ? 'No products match your search.' : 'No products in this category.'}</p>
             ) : (
                 <div className="products-list">
                     <div className="products-header">
@@ -216,6 +276,13 @@ export default function Products() {
                         <label>
                             Product Name
                             <input name="product_name" value={editingProduct.product_name} onChange={handleEditChange} required />
+                        </label>
+                        <label>
+                            Category
+                            <select name="category" value={PRODUCT_CATEGORIES.find((category) => category === editingProduct.category) ?? ''} onChange={handleEditChange} required>
+                                <option value="">Select category</option>
+                                {PRODUCT_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                            </select>
                         </label>
                         <label>
                             Catalog Number

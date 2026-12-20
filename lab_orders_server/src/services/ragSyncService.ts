@@ -35,7 +35,7 @@ export async function syncOrderDocument(orderId: number): Promise<void> {
     }
 
     const order = orders[0]
-    const content = `Order date: ${order.order_date}. Description: ${order.description}. Catalog number: ${order.cat_number}. Quote number: ${order.quote_number}. PO number: ${order.po_number}. Supplier: ${order.supplier}. Budget: ${order.budget}. Quantity: ${order.amount}. Unit price: ${order.price} ${order.currency}. Total NIS: ${order.total_price_nis}. Status: ${order.status}. Comments: ${order.comments}.`
+    const content = `Order date: ${order.order_date}. Description: ${order.description}. Category: ${order.category}. Catalog number: ${order.cat_number}. Quote number: ${order.quote_number}. PO number: ${order.po_number}. Supplier: ${order.supplier}. Budget: ${order.budget}. Quantity: ${order.amount}. Unit price: ${order.price} ${order.currency}. Total NIS: ${order.total_price_nis}. Status: ${order.status}. Comments: ${order.comments}.`
     const vector = await embedText(content)
 
     await sql`UPDATE orders SET embedding_dimensions = ${vector}::vector WHERE order_id = ${orderId}`
@@ -51,7 +51,7 @@ export async function syncProductDocument(productId: number): Promise<void> {
     }
 
     const product = products[0]
-    const content = `Product: ${product.product_name}. Catalog number: ${product.cat_number}. Supplier: ${product.supplier}.`
+    const content = `Product: ${product.product_name}. Category: ${product.category}. Catalog number: ${product.cat_number}. Supplier: ${product.supplier}.`
     const vector = await embedText(content)
 
     await sql`UPDATE products SET embedding_dimensions = ${vector}::vector WHERE product_id = ${productId}`
@@ -69,7 +69,7 @@ export async function syncProductDocumentByKey(productName: string, catNumber: s
       : await sql`SELECT * FROM products WHERE product_name = ${name} AND supplier = ${supplierName}`
 
     for (const product of products) {
-      const content = `Product: ${product.product_name}. Catalog number: ${product.cat_number}. Supplier: ${product.supplier}.`
+      const content = `Product: ${product.product_name}. Category: ${product.category}. Catalog number: ${product.cat_number}. Supplier: ${product.supplier}.`
       const vector = await embedText(content)
 
       await sql`UPDATE products SET embedding_dimensions = ${vector}::vector WHERE product_id = ${product.product_id}`

@@ -3,6 +3,7 @@ import type { Order } from '../types/Order';
 import { FileSpreadsheet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
+import { PRODUCT_CATEGORIES } from '../types/Product';
 import OverflowTooltip from './OverflowTooltip';
 import './Orders.css';
 
@@ -138,6 +139,7 @@ export default function Orders() {
             Date: String(order.order_date).slice(0, 10),
             Description: order.description,
             'Cat #': order.cat_number,
+            Category: order.category || 'Uncategorized',
             'Quote #': order.quote_number,
             'PO #': order.po_number,
             Supplier: order.supplier,
@@ -323,6 +325,7 @@ export default function Orders() {
                             <form className="order-edit-form" onSubmit={handleUpdate}>
                                 <label>Date<input type="date" name="order_date" value={String(editingOrder.order_date)} onChange={handleEditChange} required /></label>
                                 <label>Description<input type="text" name="description" value={editingOrder.description} onChange={handleEditChange} required /></label>
+                                <label>Category<select name="category" value={editingOrder.category || ''} onChange={handleEditChange} required><option value="">Select category</option>{PRODUCT_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
                                 <label>Supplier<input type="text" name="supplier" value={editingOrder.supplier} onChange={handleEditChange} /></label>
                                 <label>Cat #<input type="text" name="cat_number" value={editingOrder.cat_number} onChange={handleEditChange} /></label>
                                 <label>Quote #<input type="text" name="quote_number" value={editingOrder.quote_number} onChange={handleEditChange} /></label>
@@ -349,6 +352,7 @@ export default function Orders() {
                                 <dl className="order-details">
                                     <div className="order-detail-primary"><dt>Date</dt><dd>{new Date(selectedOrder.order_date).toLocaleDateString()}</dd></div>
                                     <div className="order-detail-primary order-detail-description"><dt>Description</dt><dd>{selectedOrder.description || '-'}</dd></div>
+                                    <div><dt>Category</dt><dd>{selectedOrder.category || 'Uncategorized'}</dd></div>
                                     <div><dt>Supplier</dt><dd>{selectedOrder.supplier || '-'}</dd></div>
                                     <div><dt>Cat #</dt><dd>{selectedOrder.cat_number || '-'}</dd></div>
                                     <div><dt>Quote #</dt><dd>{selectedOrder.quote_number || '-'}</dd></div>

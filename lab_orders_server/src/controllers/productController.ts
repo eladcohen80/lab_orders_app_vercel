@@ -2,6 +2,7 @@ import {Request, Response} from "express";
 import sql from '../db';
 import { AuthRequest } from "../middleware/authMiddleware";
 import { syncProductDocument } from "../services/ragSyncService";
+import { isProductCategory } from "../types/ProductCategory";
 
 export const getProducts = async (req: Request, res: Response) => {
   try {
@@ -32,10 +33,13 @@ export const getProductById = async (req: Request, res: Response) => {
 
 export const createProduct = async (req: AuthRequest, res: Response) => {
     try {
-    const { product_name, cat_number, supplier, price_in_last_order } = req.body;
+    const { product_name, cat_number, supplier, category, price_in_last_order } = req.body;
+    if (!isProductCategory(category)) {
+      return res.status(400).json({ error: 'A valid product category is required' });
+    }
     const result = await sql`
-      INSERT INTO products (product_name, cat_number, supplier, price_in_last_order)
-      VALUES (${product_name}, ${cat_number || ''}, ${supplier || ''}, ${price_in_last_order || null})
+      INSERT INTO products (product_name, cat_number, supplier, category, price_in_last_order)
+      VALUES (${product_name}, ${cat_number || ''}, ${supplier || ''}, ${category?.trim() || 'Uncategorized'}, ${price_in_last_order || null})
         RETURNING *;
     `;
     await syncProductDocument(result[0].product_id);
@@ -48,12 +52,15 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
 
 export const updateProduct = async (req: AuthRequest, res: Response) => {
   const { id } = req.params;
-  const { product_name, cat_number, supplier, price_in_last_order } = req.body;
+  const { product_name, cat_number, supplier, category, price_in_last_order } = req.body;
   const parsedId = Number(id);
   try {
+    if (!isProductCategory(category)) {
+      return res.status(400).json({ error: 'A valid product category is required' });
+    }
     const result = await sql`
       UPDATE products
-      SET product_name = ${product_name}, cat_number = ${cat_number || ''}, supplier = ${supplier || ''}, price_in_last_order = ${price_in_last_order || null}
+      SET product_name = ${product_name}, cat_number = ${cat_number || ''}, supplier = ${supplier || ''}, category = ${category?.trim() || 'Uncategorized'}, price_in_last_order = ${price_in_last_order || null}
         WHERE product_id = ${parsedId}
         RETURNING *;
     `;

@@ -3,6 +3,7 @@ export type Order = {
   order_date: string | Date,
   description: string,
   cat_number: string,
+  category: string,
   quote_number: string,
   po_number: string,
   supplier: string,

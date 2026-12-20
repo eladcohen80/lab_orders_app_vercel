@@ -26,6 +26,7 @@ async function importProductsFromOrders() {
         TRIM(COALESCE(o.description, '')) AS product_name,
         TRIM(COALESCE(o.cat_number, '')) AS cat_number,
         TRIM(COALESCE(o.supplier, '')) AS supplier,
+        TRIM(COALESCE(o.category, 'Uncategorized')) AS category,
         o.price,
         o.currency
       FROM orders o
@@ -36,11 +37,12 @@ async function importProductsFromOrders() {
         o.order_date DESC NULLS LAST,
         o.order_id DESC
     )
-    INSERT INTO products (product_name, cat_number, supplier, price_in_last_order)
+    INSERT INTO products (product_name, cat_number, supplier, category, price_in_last_order)
     SELECT
       lo.product_name,
       lo.cat_number,
       lo.supplier,
+      lo.category,
       TRIM(CONCAT(COALESCE(lo.price::text, ''), ' ', COALESCE(lo.currency, '')))
     FROM latest_orders lo
     WHERE (
@@ -79,6 +81,7 @@ async function importProductsFromOrders() {
         TRIM(COALESCE(o.description, '')) AS product_name,
         TRIM(COALESCE(o.cat_number, '')) AS cat_number,
         TRIM(COALESCE(o.supplier, '')) AS supplier,
+        TRIM(COALESCE(o.category, 'Uncategorized')) AS category,
         o.price,
         o.currency
       FROM orders o
@@ -90,7 +93,8 @@ async function importProductsFromOrders() {
         o.order_id DESC
     )
     UPDATE products p
-    SET price_in_last_order = TRIM(CONCAT(COALESCE(lo.price::text, ''), ' ', COALESCE(lo.currency, '')))
+    SET price_in_last_order = TRIM(CONCAT(COALESCE(lo.price::text, ''), ' ', COALESCE(lo.currency, ''))),
+        category = lo.category
     FROM latest_orders lo
     WHERE (
       lo.cat_number <> ''
