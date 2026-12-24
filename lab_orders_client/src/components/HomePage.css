@@ -49,11 +49,12 @@
 }
 
 .pending-orders {
-  width: min(100%, 42rem);
+  width: min(100%, 70rem);
   box-sizing: border-box;
   padding: 1rem 1.25rem;
   border: 2px solid #d32f2f;
   border-radius: 10px;
+  background: rgba(255, 240, 243, 0.88);
   color: #b71c1c;
   text-align: right;
 }
@@ -73,6 +74,11 @@
 
 .pending-orders ul {
   padding-right: 1.5rem;
+  overflow-x: auto;
+}
+
+.pending-orders li {
+  white-space: nowrap;
 }
 
 @media (max-width: 760px) {
