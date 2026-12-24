@@ -8,6 +8,7 @@ import supplierRoutes from './routes/supplierRoutes';
 import productRoutes from './routes/productRoutes';
 import budgetRoutes from './routes/budgetRoutes';
 import ragRoutes from './routes/ragRoutes';
+import productNameRoutes from './routes/productNameRoutes';
 import sql from './db';
 
 const app = express();
@@ -41,6 +42,7 @@ app.use('/suppliers', supplierRoutes);
 app.use('/products', productRoutes);
 app.use('/budgets', budgetRoutes);
 app.use('/api/rag', ragRoutes);
+app.use('/api', productNameRoutes);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });

@@ -1,6 +1,6 @@
 import homeImage from '../assets/home-lab.jpg';
 import { useEffect, useState } from 'react';
-import { getOrders } from '../services/orderService';
+import { getOrders, shortenProductNames } from '../services/orderService';
 import type { Order } from '../types/Order';
 import './HomePage.css';
 
@@ -9,6 +9,8 @@ export default function HomePage() {
   const [pendingOrders, setPendingOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(isAuthenticated);
   const [error, setError] = useState('');
+  const [shortNames, setShortNames] = useState<Map<string, string>>(new Map());
+  const [shorteningError, setShorteningError] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -17,9 +19,31 @@ export default function HomePage() {
 
     let isActive = true;
     void getOrders()
-      .then((orders) => {
+      .then(async (orders) => {
+        const pending = orders.filter((order) => order.status === 'pending');
         if (isActive) {
-          setPendingOrders(orders.filter((order) => order.status === 'pending'));
+          setPendingOrders(pending);
+          setIsLoading(false);
+        }
+
+        const names = [...new Set(pending.map((order) => order.description))];
+        try {
+          for (let i = 0; i < names.length && isActive; i += 20) {
+            const batch = names.slice(i, i + 20);
+            const shortened = await shortenProductNames(batch);
+            if (isActive) {
+              setShortNames((previous) => {
+                const next = new Map(previous);
+                batch.forEach((name, index) => next.set(name, shortened[index]));
+                return next;
+              });
+            }
+          }
+        } catch (shortenError) {
+          console.error('Failed to shorten pending product names:', shortenError);
+          if (isActive) {
+            setShorteningError(true);
+          }
         }
       })
       .catch((loadError: unknown) => {
@@ -54,13 +78,17 @@ export default function HomePage() {
         ) : error ? (
           <p role="alert">{error}</p>
         ) : pendingOrders.length > 0 ? (
-          <ul>
-            {pendingOrders.map((order) => (
-              <li key={order.order_id ?? `${order.description}-${order.order_date}`}>
-                {order.description} was ordered on {new Date(order.order_date).toLocaleDateString('en-GB')} and has not arrived yet.
-              </li>
-            ))}
-          </ul>
+          <>
+            {shorteningError && <p role="status">Some product names could not be shortened; original names are shown instead.</p>}
+            <ul>
+              {pendingOrders.map((order) => (
+                <li key={order.order_id ?? `${order.description}-${order.order_date}`}>
+                  <span title={order.description}>{shortNames.get(order.description) ?? order.description}</span>
+                  {' '}was ordered on {new Date(order.order_date).toLocaleDateString('en-GB')} and has not arrived yet.
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p>No orders are pending delivery.</p>
         )}
