@@ -56,26 +56,6 @@ export const getOrders = async (): Promise<Order[]> => {
     }
 };
 
-export const shortenProductNames = async (productNames: string[]): Promise<string[]> => {
-    const response = await fetch(`${BASE_URL}/api/product-names/shorten`, {
-        method: "POST",
-        headers: getHeaders(),
-        body: JSON.stringify({ productNames }),
-    });
-    if (!response.ok) {
-        throw new Error(`Failed to shorten product names (HTTP ${response.status}).`);
-    }
-    const data: unknown = await response.json();
-    if (
-        typeof data !== "object" || data === null || !("shortNames" in data) ||
-        !Array.isArray(data.shortNames) || data.shortNames.length !== productNames.length ||
-        !data.shortNames.every((name: unknown) => typeof name === "string" && name.trim().length > 0)
-    ) {
-        throw new Error("Invalid product name response.");
-    }
-    return data.shortNames;
-};
-
 export const updateOrder = async (order: Order): Promise<void> => {
     try {
         const response = await fetch(`${API_URL}/${order.order_id}`, {
