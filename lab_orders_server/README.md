@@ -15,7 +15,7 @@ an MCP client that supports Streamable HTTP and custom authorization headers.
 
 Set `GEMINI_API_KEY` in the server's local `.env` or in its Vercel environment
 variables. Optionally set `PRODUCT_NAME_GEMINI_MODEL` (default:
-`gemini-2.5-flash`). Restart or redeploy after changing environment variables.
+`gemini-3.5-flash-lite`). Restart or redeploy after changing environment variables.
 The key is never sent to the browser.
 
 The home page calls the authenticated `POST /api/product-names/shorten`

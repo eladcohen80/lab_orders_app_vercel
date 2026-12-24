@@ -22,7 +22,7 @@ async function generateNames(names: string[]): Promise<string> {
 
   const ai = new GoogleGenAI({ apiKey });
   const response = await ai.models.generateContent({
-    model: process.env.PRODUCT_NAME_GEMINI_MODEL || 'gemini-2.5-flash',
+    model: process.env.PRODUCT_NAME_GEMINI_MODEL || 'gemini-3.5-flash-lite',
     contents: JSON.stringify(names.map((name, index) => ({ index, name }))),
     config: {
       systemInstruction: `Shorten each laboratory product description for display.

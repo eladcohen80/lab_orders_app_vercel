@@ -91,13 +91,16 @@ test('HTTP endpoints require authentication and MCP lists its tool', async () =>
 test('HTTP and MCP invoke Gemini and return its shortened names', async () => {
   const previousKey = process.env.GEMINI_API_KEY;
   const previousSecret = process.env.JWT_SECRET;
+  const previousModel = process.env.PRODUCT_NAME_GEMINI_MODEL;
   const originalFetch = global.fetch;
   process.env.GEMINI_API_KEY = 'test-key';
   process.env.JWT_SECRET = 'test-secret';
+  delete process.env.PRODUCT_NAME_GEMINI_MODEL;
   let geminiCalls = 0;
   global.fetch = async (url, options) => {
     if (String(url).startsWith('https://generativelanguage.googleapis.com/')) {
       geminiCalls++;
+      assert.match(String(url), /models\/gemini-3\.5-flash-lite:generateContent/);
       const request = JSON.parse(options.body);
       assert.match(JSON.stringify(request), /long product/);
       return new Response(JSON.stringify({
@@ -144,5 +147,7 @@ test('HTTP and MCP invoke Gemini and return its shortened names', async () => {
     else process.env.GEMINI_API_KEY = previousKey;
     if (previousSecret === undefined) delete process.env.JWT_SECRET;
     else process.env.JWT_SECRET = previousSecret;
+    if (previousModel === undefined) delete process.env.PRODUCT_NAME_GEMINI_MODEL;
+    else process.env.PRODUCT_NAME_GEMINI_MODEL = previousModel;
   }
 });
