@@ -35,9 +35,9 @@
 
 .home-image {
   width: 100%;
-  max-width: 54rem;
-  max-height: 30rem;
-  min-height: 18rem;
+  max-width: 42rem;
+  max-height: 24rem;
+  min-height: 15rem;
   object-fit: cover;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -46,6 +46,33 @@
     0 12px 22px -8px rgba(30, 36, 21, 0.36),
     0 2px 5px rgba(30, 36, 21, 0.24);
   filter: drop-shadow(0 18px 16px rgba(20, 27, 16, 0.55));
+}
+
+.pending-orders {
+  width: min(100%, 42rem);
+  box-sizing: border-box;
+  padding: 1rem 1.25rem;
+  border: 2px solid #d32f2f;
+  border-radius: 10px;
+  color: #b71c1c;
+  text-align: right;
+}
+
+.pending-orders h2 {
+  margin: 0 0 0.75rem;
+  color: #b71c1c;
+  font-size: 1.2rem;
+}
+
+.pending-orders p,
+.pending-orders ul {
+  margin: 0;
+  color: #b71c1c;
+  line-height: 1.7;
+}
+
+.pending-orders ul {
+  padding-right: 1.5rem;
 }
 
 @media (max-width: 760px) {
@@ -66,7 +93,11 @@
   }
 
   .home-image {
-    min-height: 15rem;
-    max-height: 22rem;
+    min-height: 13rem;
+    max-height: 18rem;
+  }
+
+  .pending-orders {
+    padding: 0.85rem 1rem;
   }
 }
