@@ -57,7 +57,7 @@ export default function HomePage() {
           <ul>
             {pendingOrders.map((order) => (
               <li key={order.order_id ?? `${order.description}-${order.order_date}`}>
-                Product {order.description} was ordered on {new Date(order.order_date).toLocaleDateString('en-GB')} and has not arrived yet.
+                {order.description} was ordered on {new Date(order.order_date).toLocaleDateString('en-GB')} and has not arrived yet.
               </li>
             ))}
           </ul>
