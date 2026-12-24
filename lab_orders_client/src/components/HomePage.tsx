@@ -45,24 +45,24 @@ export default function HomePage() {
         <p>Use the navigation bar to manage orders, suppliers, and products.</p>
       </div>
       <img src={homeImage} alt="Laboratory equipment" className="home-image" />
-      <section className="pending-orders" aria-labelledby="pending-orders-title" dir="rtl">
-        <h2 id="pending-orders-title">הזמנות שטרם הגיעו</h2>
+      <section className="pending-orders" aria-labelledby="pending-orders-title" dir="ltr">
+        <h2 id="pending-orders-title">Pending Orders</h2>
         {!isAuthenticated ? (
-          <p>יש להתחבר כדי לראות את ההזמנות שטרם הגיעו.</p>
+          <p>Sign in to view orders that have not arrived yet.</p>
         ) : isLoading ? (
-          <p role="status">טוען הזמנות...</p>
+          <p role="status">Loading orders...</p>
         ) : error ? (
           <p role="alert">{error}</p>
         ) : pendingOrders.length > 0 ? (
           <ul>
             {pendingOrders.map((order) => (
               <li key={order.order_id ?? `${order.description}-${order.order_date}`}>
-                המוצר {order.description} הוזמן בתאריך {new Date(order.order_date).toLocaleDateString('he-IL')} וטרם הגיע
+                Product {order.description} was ordered on {new Date(order.order_date).toLocaleDateString('en-GB')} and has not arrived yet.
               </li>
             ))}
           </ul>
         ) : (
-          <p>אין הזמנות שטרם הגיעו.</p>
+          <p>No orders are pending delivery.</p>
         )}
       </section>
     </div>
